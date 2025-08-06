@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云资源管理 - 公交建集团数字总览后台管理系统</title>
+    <!-- 引入Element UI样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-ui@2.15.13/lib/theme-chalk/index.css">
+    <!-- 公共样式 -->
+    <link rel="stylesheet" href="common.css">
+    <!-- 引入Vue和Element UI脚本 -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/element-ui@2.15.13/lib/index.js"></script>
+    <style>
+        .reference-warning { color: #ff4d4f; }
+        .system-list { max-height: 150px; overflow-y: auto; margin: 10px 0; padding: 10px; border: 1px solid #ebeef5; border-radius: 4px; }
+        .system-item { padding: 5px 0; border-bottom: 1px dashed #f0f0f0; }
+        .system-item:last-child { border-bottom: none; }
+        .expand-btn { color: #1890ff; cursor: pointer; font-size: 12px; }
+        /* 页面特定样式 */
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="main-container">
+            <!-- 侧边栏 -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h1 class="sidebar-title">公交建集团</h1>
+                    <p class="sidebar-subtitle">数字化总览后台管理系统</p>
+                </div>
+                
+                <div class="sidebar-menu">
+                    <a href="index.html" class="menu-item" :class="{active: currentPage === 'index'}">
+                        <i class="el-icon-setting"></i>
+                        <span>系统基本信息管理</span>
+                    </a>
+                    <a href="server_management.html" class="menu-item" :class="{active: currentPage === 'server'}">
+                        <i class="el-icon-monitor"></i>
+                        <span>服务器管理</span>
+                    </a>
+                    <a href="cloud_resource_management.html" class="menu-item" :class="{active: currentPage === 'cloud'}">
+                        <i class="el-icon-coin"></i>
+                        <span>云资源管理</span>
+                    </a>
+                    <div class="menu-item" v-if="currentUser.role === 'admin'">
+                        <i class="el-icon-s-tools"></i>
+                        <span>系统设置</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 主内容区 -->
+            <div class="content-area">
+                <!-- 页面头部 -->
+                <div class="content-header" style="margin-left: 20px;">
+                    <div>
+                        <h1 class="content-title">服务器管理</h1>
+                        <p class="content-subtitle">管理和监控服务器配置</p>
+                    </div>
+                </div>
+                
+                <!-- 全局用户信息 -->
+                 <div class="global-user-info" style="position: fixed; top: 20px; right: 20px; z-index: 1000;" v-if="currentUser && currentUser.username">
+                     <el-dropdown @command="handleUserCommand" trigger="click" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #fff; border: 1px solid #e6e6e6; border-radius: 20px; cursor: pointer; transition: all 0.3s ease; min-width: 180px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                         <div style="display: flex; align-items: center; gap: 8px;">
+                             <div class="current-user-avatar">{{ currentUser.username.charAt(0).toUpperCase() }}</div>
+                             <div style="flex: 1;">
+                                 <div class="current-user-name">{{ currentUser.realName || currentUser.username }}</div>
+                                 <div class="current-user-role">{{ getRoleLabel(currentUser.role) }}</div>
+                             </div>
+                         </div>
+                         <el-dropdown-menu slot="dropdown">
+                             <el-dropdown-item command="logout">
+                                 退出登录
+                             </el-dropdown-item>
+                         </el-dropdown-menu>
+                     </el-dropdown>
+                 </div>
+                
+                <!-- 主内容 -->
+                <div class="main-content">
+        
+        <div style="padding: 0 20px;">
+            <el-card>
+                 <!-- 工具栏区域 -->
+                 <el-row justify="end" style="margin-bottom: 12px;">
+                59: <el-button class="save-btn" @click="onAdd">新增云资源</el-button>
+            </el-row>
+
+            <!-- 表格区域 -->
+            <el-table :data="serverList" border stripe size="small" style="width: 100%;"
+                      :default-sort="{prop: 'sort', order: 'ascending'}"
+                      empty-text="暂无数据">
+                <el-table-column prop="name" label="云名称" min-width="200">
+                    <template #default="scope">
+                      {{ scope.row.name || '—' }}
+                    </template>
+                  </el-table-column>
+                <el-table-column prop="sort" label="排序" width="100" sortable align="right">
+                    <template #default="scope">
+                      {{ scope.row.sort || '—' }}
+                    </template>
+                  </el-table-column>
+                <el-table-column label="操作" width="100" fixed="right">
+                    <template #default="scope">
+                        <div class="action-buttons">
+                            <el-button
+                                type="text"
+                                class="action-btn"
+                                @click="onEdit(scope.row)">
+                                <i class="el-icon-edit" style="color: #1890FF;"></i>
+                            </el-button>
+                            <el-button
+                                type="text"
+                                class="action-btn"
+                                @click="onDelete(scope.row)">
+                                <i class="el-icon-delete" style="color: #ff4d4f;"></i>
+                            </el-button>
+                        </div>
+                    </template>
+                </el-table-column>
+            </el-table>
+        </el-card>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增/编辑弹窗 -->
+        <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="400px">
+            <el-form :model="form" :rules="rules" ref="formRef" label-width="80px">
+                <el-form-item label="云名称" prop="name">
+                    <el-input v-model="form.name" maxlength="50" placeholder="请输入云名称"></el-input>
+                </el-form-item>
+                <el-form-item label="排序" prop="sort">
+                    <el-input-number v-model="form.sort" :min="1" :max="999"></el-input-number>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="dialogVisible = false">取消</el-button>
+                <el-button type="primary" @click="onSubmit">保存</el-button>
+            </template>
+        </el-dialog>
+    </div>
+
+    <!-- 删除确认弹窗 -->
+    <el-dialog :title="'删除云资源确认'" :visible.sync="deleteConfirmVisible" width="500px">
+        <div v-if="serverReferences.loading">
+            <el-loading indicator-position="left" fullscreen></el-loading>
+        </div>
+        <div v-else>
+            <div v-if="serverReferences.count > 0" class="reference-warning">
+                <p>该云资源当前关联了 {{ serverReferences.count }} 个系统，删除后需要将这些系统的"所属云资源"字段变更。</p>
+                <p>是否继续删除？</p>
+            </div>
+            <div v-else>
+                <p>确认删除该云资源吗？</p>
+            </div>
+
+            <div v-if="serverReferences.count > 0" style="margin-top: 15px;">
+                <p>请为这 {{ serverReferences.count }} 个系统指定新的服务器所属关系：</p>
+
+                <div class="system-list">
+                    <div v-for="(system, index) in visibleSystems" :key="index" class="system-item">
+                        {{ system.name }}
+                    </div>
+                    <div v-if="showExpandButton" class="expand-btn" @click="toggleSystemList">
+                        {{ isExpanded ? '收起' : '展开全部 ' + (serverReferences.systems.length - visibleCount) + ' 个系统' }}
+                    </div>
+                </div>
+
+                <el-radio-group v-model="referenceHandlingType" style="margin: 15px 0;">
+                    <el-radio label="transfer">批量转移到其他服务器</el-radio>
+                    <el-radio label="empty">删除后将所属服务器字段置空</el-radio>
+                </el-radio-group>
+
+                <el-select
+                    v-model="targetServerId"
+                    placeholder="请选择目标服务器"
+                    style="width: 100%;"
+                    :disabled="referenceHandlingType !== 'transfer'
+                >
+                    <el-option
+                        v-for="server in otherServers"
+                        :key="server.id"
+                        :label="server.name"
+                        :value="server.id"
+                    ></el-option>
+                </el-select>
+            </div>
+        </div>
+
+        <template #footer>
+            <el-button @click="deleteConfirmVisible = false">取消</el-button>
+            <el-button class="cancel-btn" @click="deleteConfirmVisible = false">取消</el-button>
+            <el-button class="save-btn" @click="confirmDelete">确定删除</el-button>
+        </template>
+    </el-dialog>
+</div>
+
+<script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    // 用户信息
+                    currentPage: 'server',
+                    currentUser: {
+                        username: 'admin',
+                        realName: '系统管理员',
+                        role: 'admin'
+                    },
+                    serverList: [
+                        { id: 1, name: '信创云', sort: 1 },
+                        { id: 2, name: '私有云', sort: 2 },
+                        { id: 3, name: '公有云', sort: 3 }
+                    ],
+                    dialogVisible: false,
+                    dialogTitle: '新增服务器',
+                    form: {
+                        id: '',
+                        name: '',
+                        sort: 1
+                    },
+                    // 删除功能相关数据
+                    currentServer: null,
+                    deleteConfirmVisible: false,
+                    serverReferences: {
+                        loading: false,
+                        count: 0,
+                        systems: []
+                    },
+                    referenceHandlingType: '', // 'transfer' 或 'empty'
+                    targetServerId: '',
+                    deleteLoading: false,
+                    isExpanded: false,
+                    visibleCount: 3,
+                    rules: {
+                        name: [
+                            { required: true, message: '请输入云名称', trigger: 'blur' },
+                            { max: 50, message: '不能超过50个字符', trigger: 'blur' },
+                            { validator: this.validateNameUnique, trigger: 'blur' }
+                        ],
+                        sort: [
+                            { required: true, message: '请输入排序值', trigger: 'change' },
+                            { type: 'number', min: 1, max: 999, message: '排序应为1~999', trigger: 'change' }
+                        ]
+                    }
+                };
+            },
+            computed: {
+                // 其他服务器列表（排除当前要删除的服务器）
+                otherServers() {
+                    if (!this.currentServer) return [];
+                    return this.serverList.filter(server => server.id !== this.currentServer.id);
+                },
+                // 可见的系统列表（根据展开状态）
+                visibleSystems() {
+                    if (this.isExpanded) return this.serverReferences.systems;
+                    return this.serverReferences.systems.slice(0, this.visibleCount);
+                },
+                // 是否显示展开按钮
+                showExpandButton() {
+                    return this.serverReferences.systems.length > this.visibleCount;
+                }
+            },
+            methods: {
+                // 验证云名称唯一性
+                validateNameUnique(rule, value, callback) {
+                    const isExist = this.serverList.some(item => 
+                        item.name === value && item.id !== this.form.id
+                    );
+                    if (isExist) {
+                        callback(new Error('云名称已存在'));
+                    } else {
+                        callback();
+                    }
+                },
+                // 处理新增
+                onAdd() {
+                    this.dialogTitle = '新增服务器';
+                    // 计算默认排序值为当前最大值 + 1
+                    const maxSort = this.serverList.length > 0 ? Math.max(...this.serverList.map(item => item.sort)) : 0;
+                    this.form = {
+                        id: '',
+                        name: '',
+                        sort: maxSort + 1
+                    };
+                    this.dialogVisible = true;
+                },
+                // 处理编辑
+                onEdit(row) {
+                    this.dialogTitle = '编辑云资源';
+                    this.form = { ...row };
+                    this.dialogVisible = true;
+                },
+                // 切换系统列表展开/收起
+                toggleSystemList() {
+                    this.isExpanded = !this.isExpanded;
+                },
+                // 检查服务器引用
+                checkServerReferences(serverId) {
+                    this.serverReferences.loading = true;
+                    // 模拟向后端请求检查引用
+                    setTimeout(() => {
+                        // 模拟数据 - 实际项目中应替换为真实API请求
+                        const references = {
+                            1: { count: 3, systems: [
+                                { id: 101, name: '投资管理系统' },
+                                { id: 102, name: '前期管理系统' },
+                                { id: 103, name: '施工大数据管理' }
+                            ]},
+                            2: { count: 2, systems: [
+                                { id: 104, name: '招标采购执行' },
+                                { id: 105, name: '项目建设管理' }
+                            ]},
+                            3: { count: 0, systems: [] }
+                        };
+                        this.serverReferences = {
+                            loading: false,
+                            ...references[serverId] || { count: 0, systems: [] }
+                        };
+                        this.deleteConfirmVisible = true;
+                    }, 500);
+                },
+                // 处理删除
+                onDelete(row) {
+                    this.currentServer = row;
+                    this.referenceHandlingType = '';
+                    this.targetServerId = '';
+                    this.isExpanded = false;
+                    // 检查服务器引用
+                    this.checkServerReferences(row.id);
+                },
+                // 确认删除
+                confirmDelete() {
+                    this.deleteLoading = true;
+                    const serverId = this.currentServer.id;
+
+                    // 模拟向后端发送删除请求和引用处理请求
+                    setTimeout(() => {
+                        // 执行删除操作
+                        const index = this.serverList.findIndex(item => item.id === serverId);
+                        if (index > -1) {
+                            this.serverList.splice(index, 1);
+                        }
+
+                        // 显示成功消息
+                        this.$message.success('删除成功');
+                        this.deleteConfirmVisible = false;
+                        this.deleteLoading = false;
+
+                        // 在实际项目中，这里应该根据this.referenceHandlingType和this.targetServerId
+                        // 向后端发送请求处理引用关系
+                        if (this.referenceHandlingType === 'transfer' && this.targetServerId) {
+                            this.$message.info(`已将 ${this.serverReferences.count} 个系统转移至新云资源`);
+                        } else if (this.referenceHandlingType === 'empty') {
+                            this.$message.info(`已将 ${this.serverReferences.count} 个系统的云资源字段置空`);
+                        }
+                    }, 800);
+                },
+                // 处理提交
+                onSubmit() {
+                    this.$refs.formRef.validate((valid) => {
+                        if (valid) {
+                            if (this.form.id) {
+                                // 编辑操作
+                                const index = this.serverList.findIndex(item => item.id === this.form.id);
+                                if (index > -1) {
+                                    this.serverList.splice(index, 1, { ...this.form });
+                                }
+                            } else {
+                                // 新增操作
+                                const maxId = this.serverList.length > 0 ? Math.max(...this.serverList.map(item => item.id)) : 0;
+                                this.serverList.push({
+                                    ...this.form,
+                                    id: maxId + 1
+                                });
+                            }
+                            // 按排序升序排列
+                            this.serverList.sort((a, b) => a.sort - b.sort);
+                            this.dialogVisible = false;
+                            this.$message.success('保存成功');
+                        }
+                    });
+                },
+                // 用户管理方法
+                getRoleLabel(role) {
+                    const roleMap = {
+                        'admin': '超级管理员',
+                        'manager': '管理员',
+                        'user': '普通用户'
+                    };
+                    return roleMap[role] || '未知角色';
+                },
+                handleUserCommand(command) {
+                    if (command === 'logout') {
+                        this.$confirm('确认退出登录吗？', '提示', {
+                            confirmButtonText: '确定',
+                            cancelButtonText: '取消',
+                            type: 'warning'
+                        }).then(() => {
+                            // 清除用户信息
+                            localStorage.removeItem('userInfo');
+                            // 跳转到登录页面
+                            window.location.href = 'login.html';
+                        }).catch(() => {
+                            // 取消退出
+                        });
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

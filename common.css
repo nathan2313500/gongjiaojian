@@ -1,0 +1,325 @@
+/* 全局样式重置和盒模型设置 */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f5f5f5;
+    overflow-x: hidden; /* 防止水平滚动条 */
+}
+
+/* 主容器布局 */
+.main-container {
+    display: flex;
+    height: 100vh; /* 占满视口高度 */
+    width: 100%; /* 占满视口宽度 */
+}
+
+/* 侧边栏样式 */
+.sidebar {
+    width: 260px;
+    min-width: 260px; /* 确保侧边栏最小宽度 */
+    background: #fff;
+    border-right: 1px solid #e6e6e6;
+    box-shadow: 2px 0 6px rgba(0,21,41,.35); /* 阴影效果 */
+    overflow-y: auto; /* 内容溢出时滚动 */
+}
+
+.sidebar-header {
+    padding: 24px;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+.sidebar-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    margin: 0;
+}
+
+.sidebar-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin: 4px 0 0 0;
+}
+
+.sidebar-menu {
+    padding: 16px;
+}
+
+/* 菜单项样式 */
+.menu-item {
+    display: block;
+    padding: 12px 16px;
+    color: #333;
+    text-decoration: none;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.menu-item:hover {
+    background-color: #f0f0f0;
+    color: #1890FF;
+}
+
+.menu-item.active {
+    background-color: #e6f7ff;
+    color: #1890FF;
+    font-weight: 500;
+}
+
+/* 主内容区样式 */
+.content-area {
+    flex: 1; /* 占据剩余空间 */
+    display: flex;
+    flex-direction: column;
+    background: #f5f5f5;
+    min-width: 0; /* 允许内容区缩小 */
+    overflow: hidden; /* 隐藏内容区溢出 */
+}
+
+.content-header {
+    background: #fff;
+    padding: 24px;
+    border-bottom: 1px solid #e6e6e6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap; /* 允许换行 */
+    gap: 16px; /* 元素间距 */
+}
+
+.content-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+    margin: 0;
+}
+
+.content-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin: 4px 0 0 0;
+}
+
+/* 用户信息样式 */
+.current-user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #fff;
+    border: 1px solid #e6e6e6;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 180px;
+}
+
+.current-user-info:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.current-user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.current-user-name {
+    font-weight: 500;
+    color: #333;
+    font-size: 14px;
+}
+
+.current-user-role {
+    font-size: 12px;
+    color: #666;
+}
+
+.toolbar {
+    background: #fff;
+    padding: 16px 24px;
+    border-bottom: 1px solid #e6e6e6;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap; /* 允许换行 */
+}
+
+.main-content {
+    flex: 1;
+    padding: 24px;
+    overflow: auto; /* 内容溢出时滚动 */
+}
+
+/* 按钮样式统一 */
+.btn-primary {
+    background-color: #1890FF;
+    border-color: #1890FF;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background-color: #40a9ff;
+    border-color: #40a9ff;
+}
+
+.btn-secondary {
+    background-color: #fff;
+    border-color: #d9d9d9;
+    color: #666;
+}
+
+.btn-secondary:hover {
+    border-color: #999;
+    color: #333;
+}
+
+/* 表格样式 */
+.action-buttons {
+    display: flex;
+    gap: 4px;
+}
+
+.action-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 表单样式 */
+.form-item {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 8px;
+    display: block;
+}
+
+/* 状态标签样式 */
+.status-tag {
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: white;
+    font-weight: 500;
+}
+
+.status-planning { background-color: #909399; } /* 灰色 */
+.status-building { background-color: #1890FF; } /* 蓝色 */
+.status-running { background-color: #52C41A; } /* 绿色 */
+.status-upgrading { background-color: #FAAD14; } /* 橙色 */
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .main-container {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        width: 100%;
+        min-width: auto;
+        height: auto;
+        box-shadow: none;
+        border-right: none;
+        border-bottom: 1px solid #e6e6e6;
+    }
+    
+    .content-header {
+        padding: 16px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .toolbar {
+        padding: 12px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .main-content {
+        padding: 16px;
+    }
+    
+    .current-user-info {
+        min-width: auto;
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .content-title {
+        font-size: 20px;
+    }
+    
+    .sidebar-title {
+        font-size: 18px;
+    }
+    
+    .content-header {
+        padding: 12px;
+    }
+    
+    .main-content {
+        padding: 12px;
+    }
+}
+
+/* 特殊页面样式 */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: #fff;
+    border-bottom: 1px solid #e6e6e6;
+    margin-bottom: 20px;
+}
+
+/* 删除确认弹窗样式 */
+.reference-warning { 
+    color: #ff4d4f; 
+}
+
+.system-list { 
+    max-height: 150px; 
+    overflow-y: auto; 
+    margin: 10px 0; 
+    padding: 10px; 
+    border: 1px solid #ebeef5; 
+    border-radius: 4px; 
+}
+
+.system-item { 
+    padding: 5px 0; 
+    border-bottom: 1px dashed #f0f0f0; 
+}
+
+.system-item:last-child { 
+    border-bottom: none; 
+}
+
+.expand-btn { 
+    color: #1890ff; 
+    cursor: pointer; 
+    font-size: 12px; 
+}
